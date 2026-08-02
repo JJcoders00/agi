@@ -1,14 +1,16 @@
-from typing import Any, Dict, List
+from typing import Any
+
 from jagi.core.memory import Memory
+
 
 class DummyMemory(Memory):
     def __init__(self) -> None:
-        self.storage: Dict[str, Any] = {}
+        self.storage: dict[str, Any] = {}
 
-    def write(self, key: str, value: Any, metadata: Dict[str, Any] | None = None) -> None:
+    def write(self, key: str, value: Any, metadata: dict[str, Any] | None = None) -> None:
         self.storage[key] = value
 
-    def read(self, query: str, limit: int = 5) -> List[Any]:
+    def read(self, query: str, limit: int = 5) -> list[Any]:
         return [self.storage.get(query)] if query in self.storage else []
 
     def forget(self, key: str) -> bool:

@@ -1,4 +1,4 @@
-_target_: jagi.agents.dummy.DummyAgent
+_target_: jagi.agent.dummy.DummyAgent
 memory: ${memory}
 planner: ${planner}
 reasoning: ${reasoning}

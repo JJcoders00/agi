@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, List
+from typing import Any
+
 
 class FoundationModel(ABC):
     """Abstract interface for underlying foundation models (LLMs, VLMs)."""
@@ -10,6 +11,6 @@ class FoundationModel(ABC):
         pass
 
     @abstractmethod
-    def embed(self, text: str) -> List[float]:
+    def embed(self, text: str) -> list[float]:
         """Generate embeddings from the model."""
         pass

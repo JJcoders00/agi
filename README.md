@@ -1,92 +1,92 @@
-# JAGI: AGI Research Platform
+# JAGI: Predictive Cognitive Workspace Research Platform
 
-> **Disclaimer:** This repository does *not* contain a completed Artificial General Intelligence. It is an experimental research platform designed to systematically discover, test, and evaluate novel computational principles of intelligence. 
+> **Disclaimer:** This is an experimental open-source AI research project. The goal of this repository is to systematically investigate, discover, and rigorously evaluate new cognitive architectures that could lead toward Artificial General Intelligence (AGI). This repository does *not* claim to have achieved AGI.
 
-## Project Vision & Mission
+JAGI is a modular, extensible research laboratory designed to test novel hypotheses in machine cognition. Rather than treating an LLM as a passive conversational agent, JAGI embeds Foundation Models into a configurable cognitive architecture with explicit bounds on memory, planning, and world modeling.
 
-**Vision:** To discover the computational architecture required for genuine Artificial General Intelligence.
+## 🎯 Project Vision & Research Philosophy
 
-**Mission:** We reject the premise that simply scaling next-token prediction will spontaneously yield AGI. Instead, our mission is to isolate and resolve the fundamental weaknesses of the current deep learning paradigm (catastrophic forgetting, ungrounded reasoning, reliance on infinite context) by rigorously testing biologically-inspired and mathematically-grounded hypotheses. 
+The JAGI project operates on the belief that intelligence is not solely a function of scale, but of structural cognitive algorithms—specifically, how an agent dynamically routes, filters, and retains context over long horizons. 
 
-## Long-Term Goal
-To engineer a modular, causal, and sample-efficient cognitive architecture capable of autonomous, open-ended learning and adaptation, driven by intrinsic motivations rather than external scalar rewards.
+**Core Principles:**
+- **Strict Modularity:** Every major cognitive component (Memory, Planner, Reasoning, World Model) is an isolated module.
+- **Configurability:** The entire architecture is driven by [Hydra](https://hydra.cc/), allowing researchers to instantly swap algorithms (e.g., changing workspace routing from FIFO to Predictive Error) via command-line arguments.
+- **Reproducibility:** Experiments are tightly versioned, heavily tracked, and evaluated by independent modules to ensure scientifically meaningful results.
+- **Zero Hardcoding:** No prompts, logic, or dependencies are inextricably linked to a specific Foundation Model.
 
-## Research Philosophy
-1. **Architecture Science, Not Scale:** We prioritize sample efficiency and theoretical soundness over raw parameter count and compute.
-2. **Strict Modularity:** Intelligence emerges from a society of specialized, swappable modules (Perception, Working Memory, Planning, LTM) rather than a monolithic black box.
-3. **Reproducibility:** Negative results are as important as positive ones. Every experiment is deterministically logged.
-4. **Theory-Driven:** Every line of code must test a specific, formalized scientific hypothesis.
+## 🚀 Current Status & Features Completed
 
-## Current Status
-**Phase:** Theory Formation and Infrastructure Setup.
-The core modular architecture (abstract interfaces) and Hydra configuration systems are complete. We have formalized our theoretical definitions and prioritized a backlog of 5 core experiments. We are currently designing **EXP-001** (Bounded Working Memory vs. Unbounded Context).
+The platform is currently in **v0.1.0** (Research Phase). We have successfully laid the architectural foundation and implemented the first generation of original algorithms.
 
-## Repository Structure
+### 1. The JAGI Benchmark Suite
+To ensure our algorithms actually improve long-horizon intelligence, we built a dedicated `jagi.benchmark` suite. 
+- **TreasureMaze (Memory Benchmark):** A procedurally generated graph environment that enforces a configurable `memory_distance`. Random-walk agents cannot solve this maze; success requires the agent to remember critical clues (keys) acquired many steps prior to their causal use.
+- **Separation of Concerns:** The environment only handles simulation physics. A distinct `Evaluator` computes strict metrics (Task Success, Planning Depth, Memory Dependency Distance).
+- **Execution Tracing:** Every cognitive cycle is recorded in a highly granular `ExecutionTrace` JSON for post-run analysis.
 
-The project is structured like a professional research laboratory:
+### 2. JAGI-001: Predictive Cognitive Workspace (PCW)
+Our first original cognitive algorithm. PCW hypothesizes that context window management should optimize for *Expected Future Usefulness (EFU)*. 
+- Instead of relying on a single heuristic, PCW pipelines observations through a multi-stage routing system: **Signal Scorers** $\rightarrow$ **Cognitive Gates** $\rightarrow$ **Priority Estimators**.
+- Available cognitive signals include *Surprise*, *Goal Relevance*, *Causal Importance*, *Information Value*, and *Novelty*.
+- **Explainable by Design:** Every item retained or evicted from the workspace generates a `WorkspaceDecision` log detailing the exact mathematical and logical rationale for its routing.
 
+## 🏗️ Repository Structure
+
+```text
+AGI/
+├── configs/                  # Hydra configuration files (agents, workspaces, envs)
+├── docs/                     # Research logs, theories, hypotheses, and experimental validation
+│   ├── experiments/          # Evaluation plans (e.g., EXP-001_validation.md)
+│   ├── research/             # Literature reviews and open problem formulations
+│   └── theory/               # Fundamental design principles and definitions
+├── experiments/              # Executable experiment scripts (e.g., run_exp_001.py)
+├── src/jagi/                 # Core framework source code
+│   ├── agent/                # Agent definitions (Baseline, PCW)
+│   ├── benchmark/            # Environments and Evaluators (TreasureMaze)
+│   ├── core/                 # Abstract Base Classes (Agent, WorkspaceManager, Models)
+│   ├── model/                # Foundation Model wrappers (Local, OpenAI)
+│   └── workspace/            # Workspace Manager implementations (FIFO, PCW Pipeline)
+├── tests/                    # Pytest suite
+└── pyproject.toml            # Python package and dependency configuration
 ```
-├── configs/            # Hydra configuration files (modular experiment assembly)
-├── docs/               
-│   ├── research/       # Analysis of external papers and foundational reports
-│   └── theory/         # Our internal theories, definitions, and experiment backlogs
-├── experiments/        # Executable experiment scripts (e.g., run_EXP_001.py)
-├── runs/               # Local tracking logs (metrics, params, artifacts) generated during experiments
-├── src/jagi/           # The core package
-│   ├── core/           # Abstract Base Classes defining the architecture (Memory, Planner, etc.)
-│   └── [modules]/      # Concrete implementations of the interfaces (e.g., agents, memory)
-└── tests/              # Pytest unit and integration tests
-```
 
-## Installation & Development Setup
+## 🛠️ Technology Stack
 
-We use `uv` for lightning-fast dependency management and virtual environments.
+- **Package Management:** `uv`
+- **Configuration:** `Hydra` & `OmegaConf`
+- **Logging & Tracking:** `structlog` & Custom JSONL Tracing
+- **Static Analysis:** `mypy` (strict), `ruff`
+- **Testing:** `pytest`
+- **Build System:** `hatchling`
 
-1. **Install `uv`**:
-   - Unix/macOS: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-   - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+## 🏁 Installation & Development Setup
 
-2. **Clone the Repository**:
+1. **Install uv:** (Windows example)
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+2. **Clone & Setup:**
    ```bash
    git clone https://github.com/your-org/AGI.git
    cd AGI
+   uv sync
    ```
-
-3. **Initialize Environment**:
+3. **Run the First Experiment (EXP-001):**
    ```bash
-   make setup
+   uv run python experiments/run_exp_001.py
    ```
-   This will create a virtual environment (`.venv`) and install `jagi` in editable mode with development tools.
-
-4. **Run Verification**:
+4. **Run Tests:**
    ```bash
-   make check
+   uv run pytest
    ```
-   Runs `ruff` (linting/formatting), `mypy` (strict type-checking), and `pytest`.
 
-## Research & Experiment Workflow
+## 🛣️ Roadmap & Long-Term Research Directions
 
-### Research Workflow
-1. Identify an open problem in `docs/theory/open_questions.md`.
-2. Formulate a hypothesis and add it to `docs/theory/hypothesis_backlog.md`.
-3. Propose an experiment and track it in `docs/research/experiment_backlog.md`.
+Our immediate roadmap focuses on rigorously testing JAGI-001 within the Benchmark Suite:
+1. **EXP-001 Data Collection:** Run 100-episode evaluations comparing Baseline (Unbounded context) vs. PCW across varying `memory_distance` complexities.
+2. **PCW Ablation Studies:** Isolate the individual contributions of `Surprise` vs `CausalImportance`.
+3. **Expand the Benchmark Suite:** Introduce `RuleSwitchMaze` (evaluating dynamic goal adaptation) and `FalseClueMaze` (evaluating context filtering).
+4. **JAGI-002 Research:** Investigate dynamic graph-based long-term episodic memory injection (backchaining).
 
-### Experiment Workflow
-1. Write a formal design document for the experiment.
-2. Implement the required concrete modules in `src/jagi/`.
-3. Create new configuration files in `configs/`.
-4. Write the execution script in `experiments/` using `jagi.core.tracking` to log results to `runs/`.
-5. Execute and document the results.
-
-## Documentation Links
-- [JAGI Intelligence Definition](docs/theory/intelligence.md)
-- [First Principles](docs/theory/first_principles.md)
-- [Design Principles](docs/theory/design_principles.md)
-- [Experiment Backlog](docs/research/experiment_backlog.md)
-
-## Roadmap
-- [x] Phase 1: Foundational Research Analysis
-- [x] Phase 2: Theory Formation
-- [x] Phase 3: Infrastructure Setup (jagi)
-- [ ] **Current:** Phase 4: Experiment 001 Execution (Bounded Working Memory)
-- [ ] Phase 5: Experiment 002 Execution (Surprise-Gated Memory)
+---
+*License: MIT (or proprietary, pending repository release)*

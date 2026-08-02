@@ -1,0 +1,15 @@
+# Planning Profile prioritizes goal relevance and causal importance, ignoring minor surprises
+_target_: jagi.workspace.pcw.manager.PredictiveWorkspaceManager
+capacity: 5
+scorers:
+  - _target_: jagi.workspace.pcw.scorers.GoalRelevanceScorer
+  - _target_: jagi.workspace.pcw.scorers.SurpriseScorer
+  - _target_: jagi.workspace.pcw.scorers.CausalImportanceScorer
+gates:
+  - _target_: jagi.workspace.pcw.gates.MinimumInformationGate
+estimator:
+  _target_: jagi.workspace.pcw.estimators.LinearPriorityEstimator
+  weights:
+    GoalRelevance: 0.8
+    Surprise: 0.1
+    CausalImportance: 1.0

@@ -1,8 +1,10 @@
-from typing import Any, Dict
+from typing import Any
+
 from jagi.core.reasoning import ReasoningEngine
 
+
 class DummyReasoningEngine(ReasoningEngine):
-    def evaluate_state(self, state: Dict[str, Any]) -> Any:
+    def evaluate_state(self, state: dict[str, Any]) -> Any:
         return True
 
     def reflect(self, history: list[Any]) -> str:

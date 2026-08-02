@@ -2,7 +2,8 @@ import json
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
+
 
 class ExperimentTracker(ABC):
     """Abstract interface for experiment tracking (W&B, MLFlow, Local)."""
@@ -12,7 +13,7 @@ class ExperimentTracker(ABC):
         pass
 
     @abstractmethod
-    def log_params(self, params: Dict[str, Any]) -> None:
+    def log_params(self, params: dict[str, Any]) -> None:
         pass
 
     @abstractmethod
@@ -39,7 +40,7 @@ class LocalTracker(ExperimentTracker):
         with open(self.metrics_file, "a") as f:
             f.write(json.dumps(record) + "\n")
 
-    def log_params(self, params: Dict[str, Any]) -> None:
+    def log_params(self, params: dict[str, Any]) -> None:
         with open(self.params_file, "w") as f:
             json.dump(params, f, indent=2)
 

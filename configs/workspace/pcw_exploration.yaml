@@ -1,0 +1,15 @@
+# Exploration Profile prioritizes novelty and surprise, with less weight on strict goals
+_target_: jagi.workspace.pcw.manager.PredictiveWorkspaceManager
+capacity: 7
+scorers:
+  - _target_: jagi.workspace.pcw.scorers.GoalRelevanceScorer
+  - _target_: jagi.workspace.pcw.scorers.SurpriseScorer
+  - _target_: jagi.workspace.pcw.scorers.InformationValueScorer
+gates:
+  - _target_: jagi.workspace.pcw.gates.NoisyObservationGate
+estimator:
+  _target_: jagi.workspace.pcw.estimators.LinearPriorityEstimator
+  weights:
+    GoalRelevance: 0.2
+    Surprise: 0.8
+    InformationValue: 0.5

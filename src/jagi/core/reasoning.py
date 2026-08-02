@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict
+from typing import Any
+
 
 class ReasoningEngine(ABC):
     """Abstract interface for reasoning and logic modules."""
 
     @abstractmethod
-    def evaluate_state(self, state: Dict[str, Any]) -> Any:
+    def evaluate_state(self, state: dict[str, Any]) -> Any:
         """Evaluate a state for logical consistency or value."""
         pass
 

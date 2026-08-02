@@ -1,1 +1,1 @@
-_target_: jagi.world_models.dummy.DummyWorldModel
+_target_: jagi.world_model.dummy.DummyWorldModel

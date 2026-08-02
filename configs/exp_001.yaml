@@ -1,0 +1,30 @@
+defaults:
+  - _self_
+
+experiment_name: "EXP_001_bounded_memory"
+
+env_params:
+  _target_: jagi.benchmark.memory.treasure_maze.TreasureMazeParams
+  seed: 42
+  max_steps: 100
+  memory_distance: 15
+  branching_factor: 3
+  misleading_clues: 5
+  observation_noise: 0.0
+  rule_complexity: 1
+
+env:
+  _target_: jagi.benchmark.memory.treasure_maze.TreasureMazeEnv
+  params: ${env_params}
+
+evaluator:
+  _target_: jagi.benchmark.memory.treasure_maze.TreasureMazeEvaluator
+  params: ${env_params}
+
+model:
+  _target_: jagi.model.local.LocalModel
+  model_name: "meta-llama/Llama-3-8B-Instruct"
+
+agent:
+  _target_: jagi.agent.baseline.BaselineAgent
+  model: ${model}

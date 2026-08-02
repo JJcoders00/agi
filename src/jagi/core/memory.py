@@ -1,16 +1,17 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List
+from typing import Any
+
 
 class Memory(ABC):
     """Abstract interface for memory systems."""
 
     @abstractmethod
-    def write(self, key: str, value: Any, metadata: Dict[str, Any] | None = None) -> None:
+    def write(self, key: str, value: Any, metadata: dict[str, Any] | None = None) -> None:
         """Write a record to memory."""
         pass
 
     @abstractmethod
-    def read(self, query: str, limit: int = 5) -> List[Any]:
+    def read(self, query: str, limit: int = 5) -> list[Any]:
         """Read or retrieve records from memory."""
         pass
 
