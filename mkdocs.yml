@@ -1,0 +1,31 @@
+site_name: jagi Research Platform
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Architecture:
+    - Overview: architecture/overview.md
+    - Core Interfaces: architecture/interfaces.md
+  - Research:
+    - Literature Review: research/literature_review.md
+    - Architecture Comparison: research/architecture_comparison.md
+    - Open Problems: research/open_problems.md
+    - Intelligence Definition: research/intelligence_definition.md
+    - Assumptions: research/assumptions.md
+    - Hypothesis Backlog: research/hypothesis_backlog.md
+    - Experiment Backlog: research/experiment_backlog.md
+  - Experiments:
+    - Local Tracker: experiments/tracking.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences

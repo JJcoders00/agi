@@ -1,0 +1,10 @@
+defaults:
+  - agent: dummy
+  - memory: dummy
+  - planner: dummy
+  - reasoning: dummy
+  - learning: dummy
+  - world_model: dummy
+  - _self_
+
+experiment_name: "dummy_run"

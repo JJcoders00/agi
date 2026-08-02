@@ -1,0 +1,6 @@
+_target_: jagi.agents.dummy.DummyAgent
+memory: ${memory}
+planner: ${planner}
+reasoning: ${reasoning}
+learning: ${learning}
+world_model: ${world_model}
