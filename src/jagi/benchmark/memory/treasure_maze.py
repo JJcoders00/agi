@@ -7,6 +7,7 @@ from jagi.benchmark.core import (
     BenchmarkEnv,
     BenchmarkParams,
     BenchmarkResult,
+    EnvState,
     Evaluator,
     Observation,
 )
