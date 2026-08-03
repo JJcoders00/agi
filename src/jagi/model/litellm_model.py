@@ -33,4 +33,4 @@ class LiteLLMModel(FoundationModel):
             model=self.model_name,
             input=[text]
         )
-        return response.data[0]["embedding"]
+        return response.data[0]["embedding"] # type: ignore

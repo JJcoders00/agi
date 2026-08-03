@@ -36,7 +36,7 @@ class TreasureMazeEnv(BenchmarkEnv):
         self.rng = random.Random(self.params.seed)
         self.state: MazeState
 
-    def reset(self) -> tuple[Observation, MazeState]:
+    def reset(self) -> tuple[Observation, EnvState]:
         self._generate_and_validate_graph()
         return self._get_observation(), self.state
 
@@ -160,7 +160,7 @@ class TreasureMazeEnv(BenchmarkEnv):
 
         return True
 
-    def step(self, action: str) -> tuple[Observation, MazeState, bool]:
+    def step(self, action: str) -> tuple[Observation, EnvState, bool]:
         self.state.steps_taken += 1
         pos = self.state.agent_pos
         node = self.state.nodes[pos]
@@ -209,7 +209,7 @@ class TreasureMazeEvaluator(Evaluator):
         self.steps = 0
         self.key_step = -1
 
-    def evaluate_step(self, action: str, state: MazeState, done: bool) -> None:
+    def evaluate_step(self, action: str, state: EnvState, done: bool) -> None:
         self.steps = state.steps_taken
         self.key_step = state.key_found_at_step
 
@@ -219,7 +219,7 @@ class TreasureMazeEvaluator(Evaluator):
         if done:
             if action == "open door" and node.get("is_goal") and node.get("requires") in state.inventory:
                 self.success = True
-                self.failure_reason = None
+                self.failure_reason = ""
             elif self.steps >= self.params.max_steps:
                 self.failure_reason = "Timeout"
             else:

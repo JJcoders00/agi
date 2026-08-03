@@ -15,7 +15,7 @@ def test_goal_relevance_scorer():
     assert res.value == 1.0
     
     # Partial Match
-    item2 = "you see a golden key"
+    item2 = "you see the golden key"
     res2 = scorer.score(item2, [], context)
     # goal: find, the, golden, key (4 words)
     # overlap: the, golden, key (3 words)
