@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Tuple
+from typing import Any
 
 
 @dataclass
@@ -23,7 +23,7 @@ class SignalScorer(ABC):
 class CognitiveGate(ABC):
     """Filters items before priority estimation based on hard constraints."""
     @abstractmethod
-    def is_allowed(self, item: Any, scores: list[SignalScore]) -> Tuple[bool, str]:
+    def is_allowed(self, item: Any, scores: list[SignalScore]) -> tuple[bool, str]:
         """Returns (Allowed, Reason)"""
         pass
 

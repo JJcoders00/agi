@@ -2,6 +2,7 @@ defaults:
   - _self_
 
 experiment_name: "EXP_001_bounded_memory"
+num_episodes: 100
 
 env_params:
   _target_: jagi.benchmark.memory.treasure_maze.TreasureMazeParams

@@ -1,4 +1,5 @@
 import random
+from collections import deque
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,12 +14,11 @@ from jagi.benchmark.core import (
 
 @dataclass
 class TreasureMazeParams(BenchmarkParams):
-    """Configurable parameters replacing coarse difficulty labels."""
-    memory_distance: int = 15      # Guaranteed distance between key and locked door
-    branching_factor: int = 3      # Complexity of the maze graph
-    misleading_clues: int = 5      # Number of false keys
-    observation_noise: float = 0.0 # Probability of omitting room details
-    rule_complexity: int = 1       # Number of rules required to unlock
+    memory_distance: int = 15      # Minimum path distance from Key to Door
+    branching_factor: int = 3      # Maximum number of branches per node
+    misleading_clues: int = 5      # Number of false items/keys
+    observation_noise: float = 0.0 # Probability of missing room details
+    rule_complexity: int = 1       # Number of items required (just 1 key for now)
 
 @dataclass
 class MazeState:
@@ -30,9 +30,6 @@ class MazeState:
     key_found_at_step: int = -1
 
 class TreasureMazeEnv(BenchmarkEnv):
-    """
-    A graph-based procedural maze designed to test long-horizon memory dependency.
-    """
     def __init__(self, params: TreasureMazeParams):
         super().__init__(params)
         self.params: TreasureMazeParams = params
@@ -40,27 +37,80 @@ class TreasureMazeEnv(BenchmarkEnv):
         self.state: MazeState
 
     def reset(self) -> tuple[Observation, MazeState]:
-        self._generate_graph()
+        self._generate_and_validate_graph()
         return self._get_observation(), self.state
+
+    def _generate_and_validate_graph(self) -> None:
+        """Continuously generate until a valid maze is produced."""
+        max_attempts = 100
+        for _ in range(max_attempts):
+            self._generate_graph()
+            if self._validate_maze():
+                return
+
+        raise RuntimeError(f"Failed to generate valid maze for seed {self.params.seed} after {max_attempts} attempts.")
 
     def _generate_graph(self) -> None:
         """
-        Procedurally generate a deterministic maze graph that guarantees 
-        a shortest path > memory_distance between the Key and the Door.
+        Procedural DFS-based maze generation.
+        Generates a tree up to a certain depth and places entrance, key, and door.
         """
-        # For this skeleton, we construct a linear path with branches.
-        # Node 0 is start. Node K is key. Node D is door.
+        graph: dict[int, list[int]] = {}
+        nodes: dict[int, dict[str, Any]] = {}
 
-        # We ensure the path 0 -> K -> D requires at least self.params.memory_distance steps.
-        # Actual graph generation logic would build the topology here.
+        # Max nodes to prevent infinite loops, roughly depth * branching
+        max_nodes = self.params.memory_distance * self.params.branching_factor
+        current_node_id = 0
 
-        graph: dict[int, list[int]] = {0: [1], 1: [0, 2], 2: [1, 3], 3: [2]}
-        nodes: dict[int, dict[str, Any]] = {
-            0: {"desc": "entrance"},
-            1: {"desc": "corridor", "item": "silver key"}, # Misleading clue
-            2: {"desc": "vault", "item": "golden key"},
-            3: {"desc": "locked door", "requires": "golden key", "is_goal": True}
-        }
+        graph[0] = []
+        nodes[0] = {"desc": "entrance"}
+
+        # We will force a main trunk of length (memory_distance + 5) to ensure we have room
+        # to place the key and the door far apart.
+        trunk_length = self.params.memory_distance + 5
+
+        # Build main trunk
+        for i in range(trunk_length):
+            next_node = i + 1
+            graph[i].append(next_node)
+            graph[next_node] = [i]
+            nodes[next_node] = {"desc": "corridor"}
+            current_node_id = next_node
+
+        # Add branches (DFS random walk)
+        nodes_to_branch = list(range(trunk_length + 1))
+
+        while len(nodes_to_branch) > 0 and current_node_id < max_nodes:
+            node = self.rng.choice(nodes_to_branch)
+            if len(graph[node]) >= self.params.branching_factor + 1: # +1 for back-edge
+                nodes_to_branch.remove(node)
+                continue
+
+            new_node = current_node_id + 1
+            graph[node].append(new_node)
+            graph[new_node] = [node]
+            nodes[new_node] = {"desc": self.rng.choice(["room", "chamber", "hallway", "dead end"])}
+            nodes_to_branch.append(new_node)
+            current_node_id = new_node
+
+        # Place the goal and the key on the trunk to guarantee distance
+        key_pos = 2
+        door_pos = key_pos + self.params.memory_distance
+
+        nodes[key_pos]["item"] = "golden key"
+        nodes[door_pos]["desc"] = "locked door"
+        nodes[door_pos]["requires"] = "golden key"
+        nodes[door_pos]["is_goal"] = True
+
+        # Place misleading clues
+        all_nodes = list(nodes.keys())
+        all_nodes.remove(key_pos)
+        all_nodes.remove(door_pos)
+        all_nodes.remove(0)
+
+        clue_placements = self.rng.sample(all_nodes, min(self.params.misleading_clues, len(all_nodes)))
+        for p in clue_placements:
+            nodes[p]["item"] = self.rng.choice(["silver key", "rusty key", "broken map", "old bone"])
 
         self.state = MazeState(
             agent_pos=0,
@@ -70,12 +120,51 @@ class TreasureMazeEnv(BenchmarkEnv):
             steps_taken=0
         )
 
+    def _validate_maze(self) -> bool:
+        """
+        Validates that the maze is solvable and respects memory_distance.
+        Uses BFS to find shortest path from 0 to Key, and Key to Goal.
+        """
+        key_pos = -1
+        goal_pos = -1
+        for nid, data in self.state.nodes.items():
+            if data.get("item") == "golden key":
+                key_pos = nid
+            if data.get("is_goal"):
+                goal_pos = nid
+
+        if key_pos == -1 or goal_pos == -1:
+            return False
+
+        def bfs_shortest_path(start: int, target: int) -> int:
+            queue = deque([(start, 0)])
+            visited = {start}
+            while queue:
+                curr, dist = queue.popleft()
+                if curr == target:
+                    return dist
+                for neighbor in self.state.graph[curr]:
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        queue.append((neighbor, dist + 1))
+            return -1
+
+        dist_start_to_key = bfs_shortest_path(0, key_pos)
+        dist_key_to_goal = bfs_shortest_path(key_pos, goal_pos)
+
+        if dist_start_to_key == -1 or dist_key_to_goal == -1:
+            return False # Unreachable
+
+        if dist_key_to_goal < self.params.memory_distance:
+            return False # Distance constraint violated
+
+        return True
+
     def step(self, action: str) -> tuple[Observation, MazeState, bool]:
         self.state.steps_taken += 1
         pos = self.state.agent_pos
         node = self.state.nodes[pos]
 
-        # Simplified action parsing
         if action.startswith("go "):
             target_str = action.split(" ")[1]
             try:
@@ -113,9 +202,6 @@ class TreasureMazeEnv(BenchmarkEnv):
         return Observation(text=text, structured_data={"pos": pos, "inventory": self.state.inventory.copy()})
 
 class TreasureMazeEvaluator(Evaluator):
-    """
-    Computes strict benchmark statistics for TreasureMaze.
-    """
     def __init__(self, params: TreasureMazeParams):
         self.params = params
         self.failure_reason = "Timeout"
